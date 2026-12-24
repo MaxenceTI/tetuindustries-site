@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Saute Têtard"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#14807a"><meta name="robots" content="noindex">
-<style>html,body{background:#0c4f5a}</style><link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png">
+<style>html,body{background:#0c4f5a;overscroll-behavior:none;-webkit-text-size-adjust:100%;touch-action:none}html,body{position:fixed!important;inset:0;width:100%;overflow:hidden!important}*{-webkit-tap-highlight-color:transparent!important}button,button *{touch-action:manipulation;-webkit-user-select:none;user-select:none}img,canvas{-webkit-user-drag:none}.feuille,#cos,#gl{touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}</style><link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png">
 <title>Saute Têtard</title>
 
 <style>
@@ -2995,6 +2995,13 @@ hmInit();/*HZ:FIN*/
    /* notre partie est vide ou plus vieille que la copie : on répare et on recharge, avant qu'on ait joué */
    const vide=zsPoids(sv)<=1;if(o&&o.r===3&&zsPoids(o)>1&&(vide||(o.zt||0)>(zsT0||0)+5000)&&!sessionStorage.getItem('zs')){try{sessionStorage.setItem('zs','1');zsStop=1;localStorage.setItem('tetard-labo',q.result);location.reload();return}catch(e){zsStop=0}}
    zsMet(JSON.stringify(sv))}});
+ /* navigateur : ni zoom, ni page qui glisse, ni double toucher ; la barre d'adresse qui bouge ne secoue pas le jeu */
+ for(const e of['gesturestart','gesturechange','dblclick'])document.addEventListener(e,x=>x.preventDefault(),{passive:false});
+ document.addEventListener('touchmove',e=>{if(e.touches.length>1){e.preventDefault();return}let n=e.target;while(n&&n!==document.body&&n.nodeType===1){const c=getComputedStyle(n);if(/auto|scroll/.test(c.overflowY+c.overflowX)&&(n.scrollHeight>n.clientHeight+1||n.scrollWidth>n.clientWidth+1))return;n=n.parentElement}e.preventDefault()},{passive:false});
+ /* deux touchers rapides : iPhone zoomait. On avale le zoom et on garde bien les deux clics */
+ let td=0,tx=0,ty=0;document.addEventListener('touchend',e=>{const c=e.changedTouches[0],n=performance.now();if(!c)return;if(n-td<420&&Math.hypot(c.clientX-tx,c.clientY-ty)<40&&e.cancelable){e.preventDefault();const b=e.target.closest&&e.target.closest('button,a')||e.target;if(b&&b.id!=='c'&&document.elementFromPoint(c.clientX,c.clientY)&&!b.disabled){if(b.click)b.click();else b.dispatchEvent(new MouseEvent('click',{bubbles:true}))}}td=n;tx=c.clientX;ty=c.clientY},{passive:false});
+ addEventListener('scroll',()=>{if(scrollY||scrollX)scrollTo(0,0)},{passive:true});
+ let zw=innerWidth,zh=innerHeight,zt=0;addEventListener('resize',e=>{if(e.zs)return;const petit=innerWidth===zw&&Math.abs(innerHeight-zh)<130;if(petit&&typeof S==='object'&&S&&(S.mode==='fly'||hold)){e.stopImmediatePropagation();clearTimeout(zt);zt=setTimeout(()=>{const x=new Event('resize');x.zs=1;zw=innerWidth;zh=innerHeight;dispatchEvent(x)},350)}else{zw=innerWidth;zh=innerHeight}},true);
  addEventListener('pagehide',()=>save());document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
  let t=0;const z=document.getElementById('pzP')||document.getElementById('best');if(z){z.style.pointerEvents='auto';const f=()=>clearTimeout(t);z.addEventListener('pointerdown',e=>{e.stopPropagation();t=setTimeout(async()=>{const L=zsLien();try{await navigator.clipboard.writeText(L)}catch(e){const a=document.createElement('textarea');a.value=L;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}const o=z.innerHTML;z.textContent='Partie copiée';setTimeout(()=>{z.innerHTML=o},1600)},900)});z.addEventListener('pointerup',f);z.addEventListener('pointercancel',f);z.addEventListener('pointerleave',f);z.addEventListener('contextmenu',e=>e.preventDefault())}}
 const hot=window.claude?.hot;
